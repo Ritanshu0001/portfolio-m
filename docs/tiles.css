@@ -1,0 +1,28 @@
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:19px}
+.tiles.certs{grid-template-columns:repeat(auto-fill,minmax(min(100%,242px),1fr))}
+.tile{border:1px solid #dae4e5;background:white;border-radius:13px;display:flex;flex-direction:column;overflow:hidden}
+.tile:hover{border-color:#96bfb7;box-shadow:0 6px 22px #183f4210}
+button{cursor:pointer;font:inherit;background:none;border:0;color:inherit;padding:0}
+.cover{display:grid;place-items:center;background:#e7eff0;height:174px;overflow:hidden}
+.cover img{height:auto;max-height:146px;max-width:90%;box-shadow:0 2px 9px #18303b28;transition:transform .2s}
+.cover:hover img{transform:scale(1.04)}
+.copy{padding:16px 18px;flex:1}
+.copy p{font-size:14px;margin:6px 0}
+.copy b{display:block;margin-top:10px}
+.copy details{margin:10px 0 0;border:none}
+.copy summary{padding:0;font-weight:700;font-size:14px;color:#475e69}
+.copy summary:after{content:'+'}
+.copy details[open] summary:after{content:'−'}
+.copy details p{padding:0}
+footer,dialog header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:6px;border-top:1px solid #edf0f1;flex-wrap:wrap}
+footer button,footer .pdf{display:flex;align-items:center;gap:5px;font-weight:750;font-size:13px;min-height:40px}
+footer button{color:#365561}
+footer .pdf{background:#247668;color:white;padding:9px 11px;border-radius:7px}
+footer button:hover{text-decoration:underline}
+dialog{width:min(94vw,840px);padding:0;border:0;border-radius:14px;color:inherit;max-height:94dvh}
+dialog::backdrop{background:#102831b8}
+dialog header{flex-wrap:nowrap}
+dialog header button{font-size:26px;min-width:40px}
+dialog img{width:100%;height:64dvh;object-fit:contain;background:#e7eff0;display:block;padding:12px}
+body:has(dialog[open]){overflow:hidden}
+@media(min-width:560px) and (max-width:760px){.tiles{grid-template-columns:1fr 1fr}}

@@ -16,14 +16,39 @@ const projects=[
 const names=['About','Projects','Certificates','Contact']
 const icons=['M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2q0-5 8-5t8 5v2','M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z','M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M8 15l-1 7 5-3 5 3-1-7','M2 5h20v14H2ZM2 6l10 8L22 6','M3 19l7-8 4 4 7-10m-7 0h7v7']
 function icon(i){return '<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'}
-function cards(n){return projects.slice(0,n).map(([tag,title,desc,value,label,body],i)=>`<section class="project"><details><summary><div><em>${tag}</em><h3>${title}</h3><small>${desc}</small></div><div class="metric">${value}<small>${label}</small></div></summary><p>${body}</p></details><footer>${downloadLink(i,title)}</footer></section>`).join('')}
+function tile(i,title,subtitle,info=''){
+ const src=pdfFiles[i].replace('.pdf','.thumb.webp')
+ return `<section class="tile">
+ <button class="cover" data-preview="${i}" aria-label="Preview ${title}"><img loading="lazy" src="${src}" alt=""></button>
+ <div class="copy"><em>${subtitle}</em><h3>${title}</h3>${info}</div>
+ <footer><button data-preview="${i}" aria-label="Preview ${title}"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>${downloadLink(i,title)}</footer></section>`
+}
+function cards(n){
+ return '<div class="tiles">'+projects.slice(0,n).map(([tag,title,desc,value,label,body],i)=>
+ tile(i,title,tag,`<p>${desc}</p><b>${value} ${label}</b><details><summary>Project details</summary><p>${body}</p></details>`)).join('')+'</div>'
+}
+const viewer=document.querySelector('dialog')
+document.addEventListener('click',event=>{
+ const trigger=event.target.closest('[data-preview]')
+ if(!trigger)return
+ const i=Number(trigger.dataset.preview)
+ const title=trigger.closest('.tile').querySelector('h3').textContent
+ const path=pdfFiles[i]
+ viewer.innerHTML=`<header><h3>${title}</h3><button aria-label="Close preview">×</button></header>
+ <img src="${path.replace('.pdf','.webp')}" alt="First page of ${title}">
+ <footer><a class="more" href="${path}" target="_blank" rel="noopener">Open full PDF ↗</a>${downloadLink(i,title)}</footer>`
+ viewer.querySelector('button').onclick=()=>viewer.close()
+ viewer.showModal()
+})
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
 const pages=[
 `<b>Aspiring Financial Analyst</b><h1>Corporate finance and the decisions behind the numbers.</h1><p>I’m Manav Rana, an MBA student interested in financial analysis and banking. I’ve studied five years of financial statements at Bharat Electronics and helped launch a student venture selling reusable bottles.</p>
 <div class="stats"><a href="#projects">${icon(1)}<strong>7</strong>Academic projects</a><a href="#certificates">${icon(2)}<strong>19</strong>Certificates</a><a href="#sip-hydra">${icon(4)}<strong>₹18,801</strong>Venture profit</a></div><div class="head"><h2>Selected projects</h2><a class="more" href="#projects">View all projects →</a></div>${cards(2)}`,
 '<h1>Projects</h1>'+cards(7),
-'<h1>Certificates</h1>'+Object.entries(certificates).map(([org,items])=>`<section class="box"><h2>${org}</h2>${items.map(t=>'<div class="cert"><span>'+t+'</span>'+downloadLink(certificateIndex++,t)+'</div>').join('')}</section>`).join(''),
+'<h1>Certificates</h1><div class="tiles certs">'+Object.entries(certificates).flatMap(([org,items])=>items.map(t=>tile(certificateIndex++,t,org))).join('')+'</div>',
 `<h1>Contact</h1><section class="box"><h2>Manav Rana</h2><p>Saharanpur, Uttar Pradesh, India</p><p>I’m looking for internship and entry-level opportunities in corporate finance, financial analysis and banking.</p><a class="contact" href="mailto:manavrajput1890@gmail.com">manavrajput1890@gmail.com</a><a class="contact" href="https://www.linkedin.com/in/manav-rana-3a2a923b4/">Connect on LinkedIn ↗</a></section>`]
 function show(){
+viewer.close()
 const sip=location.hash==='#sip-hydra',i=sip?1:Math.max(0,names.findIndex(n=>'#'+n.toLowerCase()===location.hash))
 document.querySelector('nav').innerHTML=names.map((n,j)=>`<a href="#${n.toLowerCase()}" ${i===j?'class="on" aria-current="page"':''}>${icon(j)}${n}</a>`).join('')
 document.querySelector('article').innerHTML=pages[i]
