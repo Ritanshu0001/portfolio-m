@@ -47,12 +47,38 @@ const pages=[
 '<h1>Projects</h1>'+cards(7),
 '<h1>Certificates</h1><div class="tiles certs">'+Object.entries(certificates).flatMap(([org,items])=>items.map(t=>tile(certificateIndex++,t,org))).join('')+'</div>',
 `<h1>Contact</h1><section class="box"><h2>Manav Rana</h2><p>Saharanpur, Uttar Pradesh, India</p><p>I’m looking for internship and entry-level opportunities in corporate finance, financial analysis and banking.</p><a class="contact" href="mailto:manavrajput1890@gmail.com">manavrajput1890@gmail.com</a><a class="contact" href="https://www.linkedin.com/in/manav-rana-3a2a923b4/">Connect on LinkedIn ↗</a></section>`]
+const orders={}
+function setupGallery(article,i){
+ const grid=article.querySelector('.tiles')
+ const items=Array.from(grid.children,tile=>({
+   tile,title:tile.querySelector('h3').textContent,group:tile.querySelector('em').textContent
+ }))
+ article.querySelector('h1').outerHTML=`<div class="toolbar"><h1>${names[i]}</h1>
+ <label>Sort by<select><option value="az">Title A–Z</option><option value="za">Title Z–A</option>
+ <option value="group">${i===1?'Category':'Issuer'}</option></select></label></div>`
+ const select=article.querySelector('select')
+ select.value=orders[i]||'az'
+ function reorder(){
+   const mode=orders[i]=select.value
+   items.sort((a,b)=>{
+     const byTitle=a.title.localeCompare(b.title,'en')
+     if(mode==='group')return a.group.localeCompare(b.group,'en')||byTitle
+     return mode==='za'?-byTitle:byTitle
+   })
+   grid.append(...items.map(item=>item.tile))
+ }
+ select.onchange=reorder
+ reorder()
+}
 function show(){
 viewer.close()
 const sip=location.hash==='#sip-hydra',i=sip?1:Math.max(0,names.findIndex(n=>'#'+n.toLowerCase()===location.hash))
 document.querySelector('nav').innerHTML=names.map((n,j)=>`<a href="#${n.toLowerCase()}" ${i===j?'class="on" aria-current="page"':''}>${icon(j)}${n}</a>`).join('')
-document.querySelector('article').innerHTML=pages[i]
+const article=document.querySelector('article')
+article.innerHTML=pages[i]
+article.classList.toggle('gallery',i===1||i===2)
+if(i===1||i===2) setupGallery(article,i)
 scrollTo(0,0)
-if(sip){const d=document.querySelectorAll('details')[1];d.open=true;d.scrollIntoView({block:'center'})}
+if(sip){const d=article.querySelector('.cover[data-preview="1"]').closest('.tile').querySelector('details');d.open=true;d.scrollIntoView({block:'center'})}
 }
 onhashchange=show;show()
