@@ -60,7 +60,7 @@ const pages=[
 <div class="stats"><a href="#projects">${icon(1)}<strong>7</strong>Academic projects</a><a href="#certificates">${icon(2)}<strong>19</strong>Certificates</a><a href="#sip-hydra">${icon(4)}<strong>₹18,801</strong>Venture profit</a></div><div class="head"><h2>Selected projects</h2><a class="more" href="#projects">View all projects →</a></div>${cards(2)}`,
 '<h1>Projects</h1>'+cards(7),
 '<h1>Certificates</h1>'+certificateSections(),
-`<h1>Contact</h1><section class="box"><h2>Manav Rana</h2><p>Saharanpur, Uttar Pradesh, India</p><p>I’m looking for internship and entry-level opportunities in corporate finance, financial analysis and banking.</p><a class="contact" href="mailto:manavrajput1890@gmail.com">manavrajput1890@gmail.com</a><a class="contact" href="https://www.linkedin.com/in/manav-rana-3a2a923b4/">Connect on LinkedIn ↗</a></section>`]
+`<h1>Contact</h1><section class="box"><h2>Manav Rana</h2><p>Jalandhar, Punjab, India</p><p>I’m looking for internship and entry-level opportunities in corporate finance, financial analysis and banking.</p><a class="contact" href="mailto:manavrajput1890@gmail.com">manavrajput1890@gmail.com</a><a class="contact" href="https://www.linkedin.com/in/manav-rana-3a2a923b4/">Connect on LinkedIn ↗</a></section>`]
 const orders={}
 function setupGallery(article,i){
  const grids=Array.from(article.querySelectorAll('.tiles'),grid=>({
