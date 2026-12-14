@@ -3,7 +3,21 @@ function downloadLink(n,title){
  const path=pdfFiles[n]
  return `<a class="pdf" href="${path}" download="${path.split('/').pop()}" aria-label="Download PDF for ${title}"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download PDF</a>`
 }
-let certificateIndex=7
+const certificateEntries=Object.entries(certificates).flatMap(([issuer,titles])=>titles.map(title=>({title,issuer})))
+const specialties=[
+ ['Finance & Accounting',[8,9,11,12]],
+ ['Artificial Intelligence',[14,15,16,20,22,23,24,25]],
+ ['Data & Digital Literacy',[7,18,19]],
+ ['Marketing, Design & Entrepreneurship',[13,17,21]],
+ ['Operations & Supply Chain',[10]]
+]
+function certificateSections(){
+ return specialties.map(([name,ids],index)=>
+ `<section class="specialty" aria-labelledby="specialty-${index}">
+ <div class="specialty-heading"><h2 id="specialty-${index}">${name}</h2><span>${ids.length} ${ids.length===1?'certificate':'certificates'}</span></div>
+ <div class="tiles certs">${ids.map(id=>{const cert=certificateEntries[id-7];return tile(id,cert.title,cert.issuer)}).join('')}</div></section>`
+ ).join('')
+}
 const projects=[
 ['Corporate Finance','Leverage analysis of Bharat Electronics','Operating, financial and combined leverage from FY22 to FY26.','5 years','financial data','Our team compared Bharat Electronics with Hindustan Aeronautics and Data Patterns. We used changes in sales, operating earnings and net income to examine how costs and financing affected profitability. Bharat Electronics’ reported profit after tax rose from ₹2,349 crore to ₹6,048 crore over the study period.'],
 ['Marketing','Sip Hydra reusable bottle launch','From student surveys and pricing to packaging and sales.','₹18,801','team profit','We priced the bottles at ₹299 after surveying students and designed packaging around international flags and landmarks. The team recorded ₹29,601 in revenue and ₹10,800 in costs.'],
@@ -45,13 +59,14 @@ const pages=[
 `<b>Aspiring Financial Analyst</b><h1>Corporate finance and the decisions behind the numbers.</h1><p>I’m Manav Rana, an MBA student interested in financial analysis and banking. I’ve studied five years of financial statements at Bharat Electronics and helped launch a student venture selling reusable bottles.</p>
 <div class="stats"><a href="#projects">${icon(1)}<strong>7</strong>Academic projects</a><a href="#certificates">${icon(2)}<strong>19</strong>Certificates</a><a href="#sip-hydra">${icon(4)}<strong>₹18,801</strong>Venture profit</a></div><div class="head"><h2>Selected projects</h2><a class="more" href="#projects">View all projects →</a></div>${cards(2)}`,
 '<h1>Projects</h1>'+cards(7),
-'<h1>Certificates</h1><div class="tiles certs">'+Object.entries(certificates).flatMap(([org,items])=>items.map(t=>tile(certificateIndex++,t,org))).join('')+'</div>',
+'<h1>Certificates</h1>'+certificateSections(),
 `<h1>Contact</h1><section class="box"><h2>Manav Rana</h2><p>Saharanpur, Uttar Pradesh, India</p><p>I’m looking for internship and entry-level opportunities in corporate finance, financial analysis and banking.</p><a class="contact" href="mailto:manavrajput1890@gmail.com">manavrajput1890@gmail.com</a><a class="contact" href="https://www.linkedin.com/in/manav-rana-3a2a923b4/">Connect on LinkedIn ↗</a></section>`]
 const orders={}
 function setupGallery(article,i){
- const grid=article.querySelector('.tiles')
- const items=Array.from(grid.children,tile=>({
-   tile,title:tile.querySelector('h3').textContent,group:tile.querySelector('em').textContent
+ const grids=Array.from(article.querySelectorAll('.tiles'),grid=>({
+   grid,items:Array.from(grid.children,tile=>({
+     tile,title:tile.querySelector('h3').textContent,group:tile.querySelector('em').textContent
+   }))
  }))
  article.querySelector('h1').outerHTML=`<div class="toolbar"><h1>${names[i]}</h1>
  <label>Sort by<select><option value="az">Title A–Z</option><option value="za">Title Z–A</option>
@@ -60,12 +75,14 @@ function setupGallery(article,i){
  select.value=orders[i]||'az'
  function reorder(){
    const mode=orders[i]=select.value
+   grids.forEach(({grid,items})=>{
    items.sort((a,b)=>{
      const byTitle=a.title.localeCompare(b.title,'en')
      if(mode==='group')return a.group.localeCompare(b.group,'en')||byTitle
      return mode==='za'?-byTitle:byTitle
    })
    grid.append(...items.map(item=>item.tile))
+   })
  }
  select.onchange=reorder
  reorder()
